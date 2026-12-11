@@ -5,7 +5,7 @@ description: 用带场景值的参数二维码实现「扫码关注即注册/绑
 image: ./covers/cover15.webp
 tags: [微信公众号, 服务号, 后端开发]
 category: 软件开发
-draft: true
+draft: false
 ---
 
 # 微信服务号：扫码关注即注册登录 + 主动消息通知接入
