@@ -10,12 +10,8 @@ draft: false
 
 # 微信服务号：扫码关注即注册登录 + 主动消息通知接入
 
-最近给自己的服务做微信接入，要解决两个问题：
-
 1. **让用户扫网站上的一个二维码，关注服务号的同时，就在我的系统里完成注册、绑定与登录**——用户全程不用填任何表单；
 2. **向已关注的用户主动下发消息通知**（订单、审核、告警这类）。
-
-查了 2026 年 12 月现行的微信官方文档，把结论整理成这篇。先说结论：登录用「**带场景值的参数二维码 + 关注事件推送**」这个官方原生组合；通知以**模板消息**为主力、**订阅通知**为合规演进方向、客服消息只做交互后兜底、群发别当通知用。
 
 ## 一、事前配置：服务号后台要配什么
 
@@ -155,7 +151,7 @@ GET https://api.weixin.qq.com/sns/userinfo
 
 两个高频错误：`10003 redirect_uri 域名与后台配置不一致`（域名必须是后台配置的全域名，建议 https）；`10005 没有 scope 权限`（要求认证服务号）。另外不规范使用授权会触发"快照页模式"（返回 `is_snapshotuser:1` 的虚拟账号），拿不到真实身份。
 
-## 三、主动消息通知：四条通道怎么选
+## 三、主动消息通知：四条通道
 
 "主动推送"在微信里是被严格管制的，每条通道都有前提、额度与时间窗口：
 
@@ -198,7 +194,7 @@ GET https://api.weixin.qq.com/sns/userinfo
 
 订阅通知的使用链路：开通插件 → 申请类目 → 公共模板库选模板（`/wxaapi/newtmpl/*`）→ 图文组件或网页开放标签让用户点订阅 → `POST /cgi-bin/message/subscribe/bizsend` 发送。
 
-## 四、十二个最容易踩的坑
+## 四、十二个易错点
 
 1. **access_token 必须中控化**：重复获取会使上一次的 token 失效，所有业务服务器从中控取；
 2. **IP 白名单**：`40164`；未加白触发管理员确认（`89503`），拒绝两次 24h 内封禁该 IP；
@@ -214,8 +210,6 @@ GET https://api.weixin.qq.com/sns/userinfo
 12. **快照页模式**：不规范使用 `snsapi_userinfo` 会返回 `is_snapshotuser:1` 的虚拟账号，发现后要重新走规范授权。
 
 ## 五、参考文档
-
-全部结论取自以下微信官方文档的现行线上版本：
 
 - [生成带参数的二维码](https://developers.weixin.qq.com/doc/service/api/qrcode/qrcodes/api_createqrcode.html)（场景码、ticket）
 - [获取用户基本信息](https://developers.weixin.qq.com/doc/service/api/usermanage/userinfo/api_userinfo.html)（关注后取 unionid）
